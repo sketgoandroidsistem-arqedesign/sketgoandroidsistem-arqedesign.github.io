@@ -38,7 +38,7 @@ export class View {
     this.pc = new T.PerspectiveCamera(45, 1, .02, 2000); this.oc = new T.OrthographicCamera(-1, 1, 1, -1, -2000, 2000); this.cam = { t: [2, 2, .8], yaw: -2.2, pitch: .5, d: 9, fov: 45, ortho: false };
     this.geo = new Map(); this.matc = new Map(); this.tex = new Map(); this.dirty = true; this.draws = new Set(); this.hi = 1; this.world = null; this.lastMove = 0; this.frames = [];
     this.makeGrid(); doc.subs.add(g => { if (g) { this.build(); } this.need(); });
-    this.guardaTela(); new ResizeObserver(() => this.size()).observe(host); this.size(); this.build(); const loop = t => { requestAnimationFrame(loop); try { this.tick(t); } catch (e) { this.falha('tela', e); } }; requestAnimationFrame(loop);
+    this.guardaTela(); document.addEventListener('visibilitychange', () => { clearTimeout(this._dz); if (document.hidden) this._dz = setTimeout(() => { if (!document.hidden || this.perdeu) return; this.dorme = true; this._w = 0; this.r.setPixelRatio(1); this.r.setSize(2, 2); }, 1500); else if (this.dorme) { this.dorme = false; this._w = 0; this.size(); } }); /* escondido: devolve a memória de vídeo */ new ResizeObserver(() => this.size()).observe(host); this.size(); this.build(); const loop = t => { requestAnimationFrame(loop); try { this.tick(t); } catch (e) { this.falha('tela', e); } }; requestAnimationFrame(loop);
   }
   need() { this.dirty = true; }
   risco() { this.over = true; } // só as linhas de apoio mudaram: não redesenha o 3D
@@ -55,7 +55,7 @@ export class View {
     const b = this.doc.bounds(); if (!isFinite(b[0][0]) || !this.vp) return false; const e = this.eye; if ([0, 1, 2].every(k => e[k] > b[0][k] - .5 && e[k] < b[1][k] + .5)) return false; const m = this.vp, W = this.w, H = this.h, Q = Array.from({ length: 8 }, (_, i) => { const p = [0, 1, 2].map(k => b[i >> k & 1][k]), w = m[3] * p[0] + m[7] * p[1] + m[11] * p[2] + m[15]; return [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], w]; });
     return Q.every(q => q[2] < 1e-3) || [q => q[0] < -q[2], q => q[0] > q[2], q => q[1] < -q[2], q => q[1] > q[2]].some(f => Q.every(f)) || (() => { const s = Q.filter(q => q[2] > 0).map(q => [q[0] / q[2] * W / 2, q[1] / q[2] * H / 2]), d = k => Math.max(...s.map(p => p[k])) - Math.min(...s.map(p => p[k])); return s.length === 8 && Math.max(d(0), d(1)) < 14; })();
   }
-  size() { const w = this.host.clientWidth || 1, h = this.host.clientHeight || 1; this.w = w; this.h = h; this.max ??= navigator.deviceMemory <= 4 ? 1.5 : 2; this.dpr = Math.min((devicePixelRatio || 1) * (window.sgF || 1), this.leve ? Math.min(1.5, this.max) : this.max); this.scale(1); const cw = Math.round(w * this.dpr), ch = Math.round(h * this.dpr); if (this.c2.width !== cw || this.c2.height !== ch) { this.c2.width = cw; this.c2.height = ch; } this.res.value.set(w, h); this.need(); }
+  size() { const w = this.host.clientWidth || 1, h = this.host.clientHeight || 1; this.w = w; this.h = h; this.max ??= navigator.deviceMemory <= 4 ? 1.5 : 2; this.dpr = Math.min((devicePixelRatio || 1) * (window.sgF || 1), this.leve ? Math.min(1.5, this.max) : this.max, Math.sqrt((this.leve ? 8e5 : navigator.deviceMemory <= 4 ? 12e5 : 24e5) / (w * h))); /* teto de pontos: tela grande não pesa mais no tablet */ this.d2 = Math.max(this.dpr, Math.min((devicePixelRatio || 1) * (window.sgF || 1), 1.5)); this.scale(1); const cw = Math.round(w * this.d2), ch = Math.round(h * this.d2); if (this.c2.width !== cw || this.c2.height !== ch) { this.c2.width = cw; this.c2.height = ch; } this.res.value.set(w, h); this.need(); }
   get th() { const s = this.style, t = THEMES[s.theme]; return { ...t, ...(s.bgCol ? { bg: s.bgCol } : {}), ...(s.faceCol ? { face: s.faceCol } : {}), ...(s.backCol ? { back: s.backCol } : {}), ...(s.edgeCol ? { ink: s.edgeCol } : {}) }; }
   get dark() { if (this.style.ceu) return false; const b = this.th.bg; return parseInt(b.slice(1, 3), 16) * .3 + parseInt(b.slice(3, 5), 16) * .59 + parseInt(b.slice(5, 7), 16) * .11 < 110; }
   preset(o, tudo) { const { theme, shadow, hour, month, lat, grid, chao, chaoCol, chaoT, ceu } = this.style; Object.assign(this.style, STY, tudo ? {} : { grid, chao, chaoCol, chaoT, ceu }, o, { theme, shadow: o.shadow ?? shadow, hour, month, lat }); /* estilo pronto não mexe no fundo escolhido */ this.restyle(); }
@@ -151,11 +151,11 @@ export class View {
   }
   // --- desenho ---
   tick(t) {
-    if (this.pausa) return; // a abertura está na tela: não desenha por baixo
+    if (this.pausa || this.dorme) return; // a abertura está na tela: não desenha por baixo
     if (this.anim) { const a = this.anim, k = Math.min(1, (performance.now() - a.t0) / a.ms), s = k * k * (3 - 2 * k), l = (x, y) => x + (y - x) * s; this.cam = { ...a.b, t: V.lerp(a.a.t, a.b.t, s), yaw: l(a.a.yaw, a.b.yaw), pitch: l(a.a.pitch, a.b.pitch), d: l(a.a.d, a.b.d), fov: l(a.a.fov, a.b.fov) }; this.dirty = true; if (k >= 1) this.anim = null; }
     if (this.walk?.(t)) { this.dirty = true; this.lastMove = performance.now(); } if (!this.anim && performance.now() - this.lastMove > 420 && (this.vi < 0 || !this.same(this.vh[this.vi], this.cam))) this.note();
     const mv = performance.now() - this.lastMove < 180; if (!mv && this.hi < 1) this.dirty = true; if (!this.dirty) { if (this.over) { this.over = false; this.sobre(); } return; } this.dirty = this.over = false;
-    const t0 = performance.now(); this.render(); const dt = performance.now() - t0; this.frames.push(t - (this.pt || t)); this.pt = t; if (this.frames.length > 40) this.frames.shift(); if (mv) { const s = [...this.frames].sort((a, b) => a - b)[this.frames.length >> 1]; this.ft = s; if (s > 26) { this.slow = true; if (this.frames.length >= 40 && this.dpr > 1.25) { this.max = this.dpr > 1.5 ? 1.5 : 1.25; this.frames = []; this.size(); } } } if (mv) this.dirty = true; return dt;
+    const t0 = performance.now(); this.render(); const dt = performance.now() - t0; this.frames.push(t - (this.pt || t)); this.pt = t; if (this.frames.length > 40) this.frames.shift(); if (mv) { const s = [...this.frames].sort((a, b) => a - b)[this.frames.length >> 1]; this.ft = s; if (s > 70 && this.frames.length >= 8 && !this.leve) { this.leve = true; this.frames = []; this.size(); } if (s > 26) { this.slow = true; if (this.frames.length >= 40 && this.dpr > 1.25) { this.max = this.dpr > 1.5 ? 1.5 : 1.25; this.frames = []; this.size(); } } } if (mv) this.dirty = true; return dt;
     // aparelho lento: baixa a resolução uma vez e fica (recriar a tela a cada movimento gastava memória demais em tablets de 4 GB)
   }
   render() {
@@ -166,7 +166,7 @@ export class View {
     if (s.shadow && !this.gp) { this.gp = new T.Mesh(new T.PlaneGeometry(400, 400), new T.ShadowMaterial({ opacity: .28 })); this.gp.receiveShadow = true; this.gp.position.z = -.002; this.scene.add(this.gp); } if (this.gp) this.gp.visible = s.shadow; if (s.shadow) this.r.shadowMap.needsUpdate = this._sd !== (this._sd = [dir.map(x => x.toFixed(4)), this.doc.ver] + '') || this.r.shadowMap.needsUpdate;
     this.r.render(this.scene, this.active); if (s.ao && !(this.slow && performance.now() - this.lastMove < 180)) this.aoPass(Math.min(.22, r * .06)); if (!this.crop) this.sobre();
   }
-  sobre() { const g = this.g; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, this.w, this.h); g.lineCap = g.lineJoin = 'round'; for (const f of this.draws) try { f(g, this); } catch (e) { this.falha('desenho', e); }
+  sobre() { const g = this.g; g.setTransform(this.d2, 0, 0, this.d2, 0, 0); g.clearRect(0, 0, this.w, this.h); g.lineCap = g.lineJoin = 'round'; for (const f of this.draws) try { f(g, this); } catch (e) { this.falha('desenho', e); }
   }
   line(a, b, col, w = 1.5, dash) { // segmento 3D no quadro 2D, recortado no plano próximo
     col = this.ink(col);

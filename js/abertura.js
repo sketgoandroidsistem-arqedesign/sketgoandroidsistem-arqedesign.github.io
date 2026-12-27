@@ -30,7 +30,7 @@ export class Abertura {
   }
   tabela() { const N = 400, v = u => io(clamp(u / .22)) * (1 - io(clamp((u - .62) / .38))); this.gt = [0]; let s = 0; for (let i = 1; i <= N; i++) { s += v((i - .5) / N); this.gt.push(s); } this.gt = this.gt.map(x => x / s); }
   giro(u) { const x = clamp(u) * 400, i = Math.min(399, Math.floor(x)); return mix(this.gt[i], this.gt[i + 1], x - i); }
-  mede() { this.w = this.el.clientWidth || innerWidth; this.h = this.el.clientHeight || innerHeight; const d = this.d = Math.min(navigator.deviceMemory <= 4 ? 1.15 : 1.5, devicePixelRatio || 1); for (const c of [this.cf, this.cr]) { c.width = Math.round(this.w * d); c.height = Math.round(this.h * d); } this.r.setPixelRatio(d); this.r.setSize(this.w, this.h, false); this.u = clamp(Math.min(this.w, this.h) / 800, .5, 1.35); }
+  mede() { this.w = this.el.clientWidth || innerWidth; this.h = this.el.clientHeight || innerHeight; const d = this.d = Math.min(navigator.deviceMemory <= 4 ? 1.15 : 1.5, (devicePixelRatio || 1) * (window.sgF || 1), Math.sqrt((navigator.deviceMemory <= 4 ? 7e5 : 16e5) / (this.w * this.h))); for (const c of [this.cf, this.cr]) { c.width = Math.round(this.w * d); c.height = Math.round(this.h * d); } this.r.setPixelRatio(d); this.r.setSize(this.w, this.h, false); this.u = clamp(Math.min(this.w, this.h) / 800, .5, 1.35); }
   // ---------- modelo ----------
   monta() {
     const T = this.T, cn = document.createElement('canvas'); this.lixo = [];

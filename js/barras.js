@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s), PAD = { rail: { e: 'esq', q: 0 }, side: { e: 'dir', q: 0 }, bar: { e: 'baixo', c: 1 }, modes: { e: 'baixo', c: 1 } }, vert = e => e === 'esq' || e === 'dir';
 export const ALCA = '<i class="grip" title="Arraste para outra borda" aria-hidden="true"></i>';
 export class Barras {
-  constructor(a) { this.a = a; const o = new ResizeObserver(() => this.pede()); for (const k of [...Object.keys(PAD), 'panel', 'top', 'pad', 'batu']) o.observe($('#' + k)); addEventListener('resize', () => this.pede()); addEventListener('pointerdown', e => { const g = e.target.closest?.('.grip'); if (g) this.pega(e, g.closest('#rail,#side,#bar,#modes')); }, true); this.arruma(); }
+  constructor(a) { this.a = a; const o = new ResizeObserver(() => this.pede()); for (const k of [...Object.keys(PAD), 'panel', 'top', 'pad', 'batu']) o.observe($('#' + k)); addEventListener('resize', () => this.pede()); document.addEventListener('click', e => { if (e.target.closest?.('.grip')) e.stopPropagation(); }); addEventListener('pointerdown', e => { let g = e.target.closest?.('.grip'); if (!g) g = [...document.querySelectorAll('.grip')].find(q => { const r = q.getBoundingClientRect(); return r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom && e.target.closest?.('#rail,#side,#bar,#modes') === q.parentElement; }); if (g) this.pega(e, g.closest('#rail,#side,#bar,#modes')); }, true); this.arruma(); }
   em(k) { return this.a.cfg.barras?.[k] || PAD[k]; }
   pede() { cancelAnimationFrame(this.f); this.f = requestAnimationFrame(() => this.arruma()); }
   volta() { delete this.a.cfg.barras; this.a.cfgSave(); this.arruma(); }

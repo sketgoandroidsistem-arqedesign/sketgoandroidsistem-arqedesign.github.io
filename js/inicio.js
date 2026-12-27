@@ -1,7 +1,7 @@
 // Tela inicial (novo projeto com unidade, abrir, projetos do aparelho) e as janelas de importar e exportar.
-import { ic } from './ic.js'; import { store, Doc, parseLen, fmt, I } from './model.js'; import * as IO from './io.js'; import { soSelecao, doProjeto } from './trecho.js';
+import { ic } from './ic.js'; import { arruma as instala } from './instapp.js'; import { store, Doc, parseLen, fmt, I } from './model.js'; import * as IO from './io.js'; import { soSelecao, doProjeto } from './trecho.js';
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export const VERSAO = 'Versão 14, de 27/12/2026', UNI = { mm: ['Milímetros', 'marcenaria e detalhes'], cm: ['Centímetros', 'interiores'], m: ['Metros', 'obra e terreno'] };
+export const VERSAO = 'Versão 15, de 27/12/2026', UNI = { mm: ['Milímetros', 'marcenaria e detalhes'], cm: ['Centímetros', 'interiores'], m: ['Metros', 'obra e terreno'] };
 const cartao = (k, i, t, s, off) => `<button class="cart" data-k="${k}" ${off ? 'disabled' : ''}>${ic(i)}<b>${t}</b><span>${s}</span></button>`;
 export class Inicio {
   constructor(a) { this.a = a; const e = this.el = document.createElement('div'); e.id = 'ini'; e.hidden = true; document.body.append(e); addEventListener('keydown', q => { if (e.hidden || !$('#sheet').hidden) return; if (q.key === 'Escape') this.fecha(); else if (!q.target.matches('input')) q.stopImmediatePropagation(); }, true); }
@@ -11,11 +11,12 @@ export class Inicio {
   async abre() {
     const a = this.a, d = a.doc, E = this.el, uf = a.cfg.unid || 'mm'; a.ui.close(); a.ui.panel(null); if (this.tem) await a.save(true); E.hidden = false;
     E.innerHTML = `<div class="dentro"><header><img src="icon.svg" alt="" width="46" height="46"><div><h1>SketGo</h1><span class="mut">${VERSAO}</span></div><i></i>${this.tem ? `<button class="btn pri" id="ico">Continuar “${esc(d.name)}”</button>` : ''}</header>
+<div class="inst" hidden></div>
 <section><h2>Novo projeto</h2><p class="mut">Escolha a medida de trabalho. Todas as medidas e cotas saem nela.</p><div class="unis">${Object.entries(UNI).map(([k, [n, s]]) => `<button data-u="${k}" class="${uf === k ? 'on' : ''}"><b>${k}</b><span>${n}</span><small>${s}</small></button>`).join('')}</div></section>
 <section><h2>Abrir</h2><div class="bs"><button class="btn" id="iab">${ic('importar')}Abrir arquivo</button><button class="btn" id="iaj">${ic('info')}Como usar</button><button class="btn ${a.nova ? 'pri' : ''}" id="iat">${ic('atualizar')}${a.nova ? 'Atualizar para a versão nova' : 'Procurar atualização'}</button></div></section>
 <section><h2>Projetos de demonstração</h2><div class="demos"><button class="demo" data-m="casa"><img src="demo/casa.jpg" alt=""><span><b>Casa de veraneio</b><small>Casa completa vinda do SketchUp, com planta, cortes e fachadas cotados. Abra, gire e veja as Pranchas.</small></span></button><button class="demo" data-m="cozinha"><img src="demo/cozinha.jpg" alt=""><span><b>Cozinha com marcenaria</b><small>Interiores: 3,00 x 3,00 m com móveis, elétrica, água e esgoto. São 13 cenas prontas, vistas e cortes nas Pranchas.</small></span></button></div></section>
 <section><h2>Projetos neste aparelho</h2><div id="ipl" class="projs"><p class="mut">Carregando</p></div></section></div>`;
-    a.ui.on(E, '[data-u]', 'click', x => this.novo(x.dataset.u)); a.ui.on(E, '#ico', 'click', () => this.fecha()); a.ui.on(E, '#iab', 'click', () => a.ui.openFile()); a.ui.on(E, '#iaj', 'click', () => a.ui.welcome()); a.ui.on(E, '#iat', 'click', () => a.atualiza()); a.ui.on(E, '[data-m]', 'click', x => this.demo(x.dataset.m)); this.lista();
+    a.ui.on(E, '[data-u]', 'click', x => this.novo(x.dataset.u)); a.ui.on(E, '#ico', 'click', () => this.fecha()); a.ui.on(E, '#iab', 'click', () => a.ui.openFile()); a.ui.on(E, '#iaj', 'click', () => a.ui.welcome()); a.ui.on(E, '#iat', 'click', () => a.atualiza()); a.ui.on(E, '[data-m]', 'click', x => this.demo(x.dataset.m)); instala(); this.lista();
   }
   async lista() {
     const a = this.a, p = $('#ipl'); let l; try { l = await store.lista(); } catch (e) { a.anota('projetos', e); if (p) p.innerHTML = '<p class="mut">Não consegui ler os projetos do aparelho. Feche e abra o aplicativo.</p>'; return; } if (!p || this.el.hidden) return; l.sort((x, y) => y.when - x.when);
