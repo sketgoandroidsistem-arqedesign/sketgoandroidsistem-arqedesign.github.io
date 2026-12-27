@@ -1,0 +1,16 @@
+// Cota na tela igual à das pranchas: linhas de chamada, traço inclinado e o número em cima da linha. O número é um botão transparente.
+import { V } from './k.js'; import { fmt } from './model.js';
+const corta = (p, q, X0, Y0, X1, Y1) => { let a = 0, b = 1; const d = [q[0] - p[0], q[1] - p[1]]; for (const [k, m] of [[-d[0], p[0] - X0], [d[0], X1 - p[0]], [-d[1], p[1] - Y0], [d[1], Y1 - p[1]]]) { if (Math.abs(k) < 1e-9) { if (m < 0) return null; continue; } const t = m / k; if (k < 0) a = Math.max(a, t); else b = Math.min(b, t); } return a < b ? [a, b] : null; };
+export const some = B => { for (const b of B) b.hidden = true; };
+// b: botão (ou null para só desenhar); A e B: pontos medidos; fora: direção do afastamento; px: afastamento na tela
+export function cota(v, b, A, B, fora, px, val, u, o = {}) {
+  const g = v.g, m = V.lerp(A, B, .5); let of = 0; if (fora && px) { const a = v.toScreen(m), c = v.toScreen(V.add(m, V.mul(fora, .1))), k = a && c ? Math.hypot(c[0] - a[0], c[1] - a[1]) * 10 : 0; of = k > 1 ? Math.min(1.5, Math.max(.03, px / k)) : .15; }
+  const ld = (P, k) => fora ? V.add(P, V.mul(fora, k)) : P, P = ld(A, of), Q = ld(B, of), p = v.toScreen(P), q = v.toScreen(Q), cor = o.on ? '#c9630f' : v.ink('#17191c'); if (!p || !q || V.dist(A, B) < 5e-4) { if (b) b.hidden = true; return; }
+  if (of) { v.line(ld(A, of * .16), ld(A, of * 1.18), cor, .9); v.line(ld(B, of * .16), ld(B, of * 1.18), cor, .9); } v.line(P, Q, cor, o.on ? 1.8 : 1.1);
+  const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, e = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], w = 5.5; g.strokeStyle = cor; g.lineWidth = 1.8; for (const s of [p, q]) { const x = (e[0] - e[1]) * .707 * w, y = (e[1] + e[0]) * .707 * w; g.beginPath(); g.moveTo(s[0] - x, s[1] - y); g.lineTo(s[0] + x, s[1] + y); g.stroke(); }
+  const c = corta(p, q, 74, 84, v.w - 84, v.h - 130); if (!c) { if (b) b.hidden = true; return; } const pe = Math.abs(e[1]) > .82; let n = [-e[1], e[0]]; if (pe ? n[0] > 0 : n[1] > 0) n = [-n[0], -n[1]]; let an = Math.atan2(e[1], e[0]); if (an > Math.PI / 2 - 1e-3) an -= Math.PI; else if (an <= -Math.PI / 2 - 1e-3) an += Math.PI; if (pe && an > 0) an -= Math.PI;
+  const t = fmt(val, u, 1), lg = t.length * 8.6 + 6, k = (L * (c[1] - c[0]) < lg ? 27 : 11) + (o.sobe || 0), f = (c[0] + c[1]) / 2, x = p[0] + (q[0] - p[0]) * f + n[0] * k, y = p[1] + (q[1] - p[1]) * f + n[1] * k; if (!b) { letra(v, t, x, y, an, cor); return; }
+  poe(b, t, o.nome, u, x, y, an, o.on);
+}
+export function poe(b, t, nome, u, x, y, an = 0, on = false) { b.hidden = false; const k = nome + t + u; if (b._t !== k) { b._t = k; b.textContent = t; b.setAttribute('aria-label', nome + ': ' + t + ' ' + u + '. Toque para mudar'); } b._p = [x, y]; b.classList.toggle('on', !!on); b.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) rotate(${an.toFixed(4)}rad)`; }
+function letra(v, t, x, y, an, cor) { const g = v.g; g.save(); g.translate(x, y); g.rotate(an); g.font = '600 15px system-ui, Roboto, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.lineJoin = 'round'; g.strokeStyle = v.dark ? '#25272acc' : '#ffffffd9'; g.strokeText(t, 0, 0); g.fillStyle = cor; g.fillText(t, 0, 0); g.restore(); }
