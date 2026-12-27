@@ -18,7 +18,7 @@ export class Snap {
       }
     }
     if (this._c) P(this._c, 'centro', -1); if (hit?.face && !skip) { const c = this.fcenter(hit); if (c) P(c, 'centro', 1); } P([0, 0, 0], 'origem', 0);
-    for (const g of this.doc.guides) { if (g.d) { const l = this.near(g.p, g.d, r, x, y); if (l && l.px < R && this.on.arestas) E.push({ A: V.sub(l.p, V.mul(g.d, 50)), B: V.add(l.p, V.mul(g.d, 50)), g: 1 }); } else P(g.p, 'guia', -2); }
+    for (const g of this.doc.guides) { if (g.d) { const l = this.near(g.p, g.d, r, x, y); if (l && l.px < R && this.on.arestas) E.push({ A: V.sub(l.p, V.mul(g.d, 50)), B: V.add(l.p, V.mul(g.d, 50)), g: 1 }); } else P(g.p, 'guia', -2); if (g.a) P(g.a, 'guia', -1); }
     if (E.length > 1 && E.length < 14 && this.on.pontos) for (let i = 0; i < E.length; i++) for (let j = 0; j < i; j++) { const a = E[i], b = E[j], l = lineLine(a.A, V.sub(a.B, a.A), b.A, V.sub(b.B, b.A)); if (l && V.dist(l.p, l.q) < 1e-4 && l.s > -1e-6 && l.s < 1 + 1e-6 && l.t > -1e-6 && l.t < 1 + 1e-6) P(l.p, 'cruzamento', -1); }
     for (const e of E) { const d = V.sub(e.B, e.A), l = lineLine(e.A, d, r.o, r.d); if (!l) continue; const t = Math.max(0, Math.min(1, l.s)), p = V.lerp(e.A, e.B, t), q = v.toScreen(p); if (!q) continue; const px = Math.hypot(q[0] - x, q[1] - y); if (px < R * .8 && (!be || px < be.px) && vis(p)) be = { p, px, e }; }
     const ref = be && { e: be.e }; const out = o => ({ ...base, n: hit?.n, ref, ...o });

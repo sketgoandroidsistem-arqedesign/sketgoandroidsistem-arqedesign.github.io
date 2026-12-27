@@ -11,7 +11,7 @@ export const conf = doc => ({ ...PR, ...(doc.pr || {}) });
 const letra = i => i < 26 ? String.fromCharCode(65 + i) : letra(Math.floor(i / 26) - 1) + letra(i % 26);
 
 // ---- peças do modelo achatadas -------------------------------------------------------
-export function pecas(doc) {
+export function pecas(doc, vale) { // vale(peça, caminho): aceita também peças escondidas
   const out = [], glass = n => { const m = n && doc.mats.find(x => x.name === n); return !!m && (m.op ?? 1) < .9; };
   const walk = (d, m, mat, path) => {
     const me = d.mesh; if (me.faces.size || me.edges.size) {
@@ -19,7 +19,7 @@ export function pecas(doc) {
       for (const f of me.faces.values()) if (!f.hidden) { const gl = glass(f.mat || mat); for (const t of me.tris(f)) { const q = t.map(i => w.get(i)); q.gl = gl; p.tris.push(q); } }
       const ef = me.edgeFaces(); for (const e of me.edges.values()) { if (e.hidden) continue; const fs = ef.get(e.id) || []; if (e.soft && fs.length !== 2) continue; const N = e.soft ? fs.map(f => { const l = me.pts(f.loop).slice(0, 3).map(q => apM(m, q)); return V.cross(V.sub(l[1], l[0]), V.sub(l[2], l[0])); }) : null; p.edges.push([w.get(e.a), w.get(e.b), N]); } out.push(p);
     }
-    for (const k of d.kids) if (!k.hidden && doc.tagOn(k.tag)) walk(doc.defs.get(k.def), mulM(m, k.m), k.mat || mat, [...path, k]);
+    for (const k of d.kids) if ((!k.hidden && doc.tagOn(k.tag)) || vale?.(k, path)) walk(doc.defs.get(k.def), mulM(m, k.m), k.mat || mat, [...path, k]);
   }; walk(doc.root, I(), null, []); return out;
 }
 // móveis e blocos como unidades de cota: desce em grupos que só organizam outros grupos
