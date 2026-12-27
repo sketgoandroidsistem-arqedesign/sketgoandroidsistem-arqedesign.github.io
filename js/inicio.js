@@ -1,7 +1,7 @@
 // Tela inicial (novo projeto com unidade, abrir, projetos do aparelho) e as janelas de importar e exportar.
 import { ic } from './ic.js'; import { store, Doc, parseLen, fmt, I } from './model.js'; import * as IO from './io.js'; import { soSelecao, doProjeto } from './trecho.js';
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export const VERSAO = 'Versão 13, de 27/12/2026', UNI = { mm: ['Milímetros', 'marcenaria e detalhes'], cm: ['Centímetros', 'interiores'], m: ['Metros', 'obra e terreno'] };
+export const VERSAO = 'Versão 14, de 27/12/2026', UNI = { mm: ['Milímetros', 'marcenaria e detalhes'], cm: ['Centímetros', 'interiores'], m: ['Metros', 'obra e terreno'] };
 const cartao = (k, i, t, s, off) => `<button class="cart" data-k="${k}" ${off ? 'disabled' : ''}>${ic(i)}<b>${t}</b><span>${s}</span></button>`;
 export class Inicio {
   constructor(a) { this.a = a; const e = this.el = document.createElement('div'); e.id = 'ini'; e.hidden = true; document.body.append(e); addEventListener('keydown', q => { if (e.hidden || !$('#sheet').hidden) return; if (q.key === 'Escape') this.fecha(); else if (!q.target.matches('input')) q.stopImmediatePropagation(); }, true); }
