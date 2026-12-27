@@ -1,5 +1,20 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>SketGo</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes">
+<script>/* tamanho da tela: tablet com a tela ampliada chega aqui como se fosse celular; pedimos a largura normal de tablet. Também atende o ajuste manual. */
+window.sgTela=(()=>{const m=document.querySelector('meta[name=viewport]'),PAD=m.content,T={p:1360,n:1180,g:1000};let base=0,ult='',vez=0;
+const deita=()=>{const t=screen.orientation&&screen.orientation.type;return t?t.startsWith('landscape'):matchMedia('(orientation:landscape)').matches};
+const lado=()=>{const a=screen.width,b=screen.height;return Math.max(a,b)/Math.min(a,b)||1.6};
+const f=n=>{let k='auto';try{k=JSON.parse(localStorage.prumo||'{}').tela||'auto'}catch(e){}if(!(navigator.maxTouchPoints>0))return;const d=deita(),r=lado();
+if(!base){const w=innerWidth;if(!w)return;const j=innerWidth/innerHeight/(d?r:1/r);base=w*(d?1:r);window.sgBase={w,longo:Math.round(base),lado:+r.toFixed(2),janela:+j.toFixed(2),dpr:devicePixelRatio};f.tab=r<1.7&&base<800&&j>.8}
+const L=T[k]||(f.tab?T.n:0),c=k+d+L;if(c===ult&&!n)return;ult=c;if(!L){vez++;m.content=PAD;window.sgF=1;return}
+const w=Math.round(d?L:L/r),b=d?base:base/r;const eu=++vez,antes=innerWidth;let pede=w,n0=0,corr=0;
+const poe=()=>{m.content='width='+Math.round(pede)+',user-scalable=no,viewport-fit=cover'};
+const olha=()=>{if(eu!==vez)return;const x=innerWidth,ok=Math.abs(x/w-1)<=.04;
+if(!ok&&n0++<12)return setTimeout(olha,60);/* a tela leva um instante para mudar: so mede depois que assentou */
+if(!ok&&!corr&&Math.abs(x/antes-1)>.02){corr=1;n0=0;pede*=w/x;poe();return setTimeout(olha,60)}
+window.sgF=Math.min(1,b/x);dispatchEvent(new Event('resize'))};
+poe();setTimeout(olha,60)};
+f();addEventListener('resize',()=>f());if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',()=>setTimeout(f,120));return f})()</script>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="i192.png"><link rel="stylesheet" href="app.css"></head>
 <body data-theme="claro"><div id="abre0" style="position:fixed;inset:0;z-index:98;background:#f3f4f5"></div><script>setTimeout(()=>{const e=document.getElementById("abre0");if(e)e.remove()},9000)</script><div id="view"></div>
 <header id="top"><button data-a="menu" id="bmenu"></button><button id="pname" data-a="nome">Sem título</button><button data-a="salvar" id="bsalva" title="Salvar ou enviar" aria-label="Salvar ou enviar"></button><button data-a="undo" id="bundo" aria-label="Desfazer"></button><button data-a="redo" id="bredo" aria-label="Refazer"></button><i></i><button data-a="vant" id="bvant" title="Vista anterior" aria-label="Vista anterior"></button><button data-a="vseg" id="bvseg" title="Próxima vista" aria-label="Próxima vista"></button><button data-a="dedo" id="bdedo" title="Só a caneta desenha" aria-label="Só a caneta desenha"></button><i></i><button data-a="importar" id="bimp" title="Importar" aria-label="Importar"></button><button data-a="exportar" id="bexp" title="Exportar" aria-label="Exportar"></button><span id="tfav" hidden></span><span id="tsel" hidden></span></header><button id="batu" data-a="atualizar" hidden></button>
