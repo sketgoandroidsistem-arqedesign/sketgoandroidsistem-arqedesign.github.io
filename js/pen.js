@@ -1,6 +1,6 @@
 // Entrada: S Pen (ponta, aproximação e botão lateral), dedos e mouse.
 import { V } from './k.js';
-const ONCE = new Set(['pintar', 'solidos', 'siga', 'texto', 'texto3d', 'interagir', 'arred', 'inserir', 'corte', 'espelho']), DRAG = new Set(['selecionar', 'borracha', 'livre', 'pontos', 'parede']);
+const ONCE = new Set(['pintar', 'solidos', 'siga', 'texto', 'texto3d', 'interagir', 'arred', 'inserir', 'corte', 'espelho']), DRAG = new Set(['selecionar', 'borracha', 'livre', 'pontos', 'parede', 'estr']);
 export class Pen {
   constructor(app, el) {
     this.app = app; this.el = el; this.t = new Map(); this.p = null; this.seen = false; this.touch = false; this.last = 0; this.log = null; el.style.touchAction = 'none';

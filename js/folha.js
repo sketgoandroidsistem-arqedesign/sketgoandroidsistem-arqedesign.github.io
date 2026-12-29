@@ -2,7 +2,7 @@
 // Um desenho é uma lista de primitivas em metros; espessuras (mm) e textos (mm) seguem a escala da folha.
 import { V, basis, tri2, inPoly, area2 } from './k.js';
 import { apM, mulM, I, fmt } from './model.js';
-import * as O from './obra.js'; import * as T from './pontos.js'; import { GIRO, PIVO } from './esquadria.js';
+import * as O from './obra.js'; import * as T from './pontos.js'; import { GIRO, PIVO } from './esquadria.js'; import { area, desenha, paraPdf, bin } from './carimbo.js';
 
 export const PR = { h: 1.2, prof: 1.5, papel: 'A3', corte: .5, cont: .3, fina: .13, cota: .13, txt: 2.5, cor: '#4a4d52', corCota: '#2f5f8f', ponta: 'traco', cotas: true, cmov: true, mob: true, pontos: true, cpt: true, marcas: true, nomes: true, cliente: '', autor: '', esc: {}, sai: {}, man: {}, hide: {}, tx: {} };
 export const PAPEL = { A4: [297, 210], A3: [420, 297], A2: [594, 420], A1: [841, 594] };
@@ -70,8 +70,8 @@ export function auto(doc, o) {
 export const saem = doc => { const P = conf(doc); return lista(doc).filter(x => P.sai[x.id] ?? x.pad); };
 // ---- desenho ------------------------------------------------------------------------------------
 export function desenho(doc, id) {
-  const P = conf(doc), it = lista(doc).find(x => x.id === id); if (!it) return null; const PE = !it.c && !it.f, ps = pecas(doc).filter(p => !PE || !p.path[0]?.pt), pto = PE && (P.pontos || id === 'pontos') ? T.pontosDe(doc) : [], u = doc.unit, [pw, ph] = PAPEL[P.papel] || PAPEL.A3, L = [], D = { L, id, title: it.n, dims: [], marks: [], P }; let k = .05;
-  const fixa = b => { const e = P.esc[id]; D.den = e || ESC.find(q => (b[2] - b[0]) * 1000 / q + 66 <= pw - 24 && (b[3] - b[1]) * 1000 / q + 66 <= ph - 42) || 1000; k = D.k = D.den / 1000; };
+  const P = conf(doc), it = lista(doc).find(x => x.id === id); if (!it) return null; const PE = !it.c && !it.f, ps = pecas(doc).filter(p => !PE || !p.path[0]?.pt), pto = PE && (P.pontos || id === 'pontos') ? T.pontosDe(doc) : [], u = doc.unit, [pw, ph] = PAPEL[P.papel] || PAPEL.A3, L = [], D = { L, id, title: it.n, dims: [], marks: [], P }, AR = area(P, pw, ph); let k = .05;
+  const fixa = b => { const e = P.esc[id]; D.den = e || ESC.find(q => (b[2] - b[0]) * 1000 / q + 66 <= AR.w && (b[3] - b[1]) * 1000 / q + 66 <= AR.h) || 1000; k = D.k = D.den / 1000; };
   const ln = (a, b, mm, o) => L.push({ t: 'l', a, b, mm, ...o }), tx = (p, s, o = {}) => L.push({ t: 't', p, s: String(s), mm: P.txt, al: 'c', ...o }), pg = (loops, o) => L.push({ t: 'g', loops, ...o }), ci = (p, r, o) => L.push({ t: 'c', p, r, ...o });
   // cota: a e b no objeto; n = lado para onde a linha sai; dist = afastamento; ini = onde a linha de chamada começa
   const cota = (a, b, n, dist, o = {}) => {
@@ -159,15 +159,16 @@ export function pinta(g, D, s, ox, oy) { // s = px por metro; (ox,oy) = tela do 
 const c1 = h => [1, 3, 5].map(i => +(parseInt(h.slice(i, i + 2), 16) / 255).toFixed(3)).join(' '), n2 = x => +x.toFixed(2), PT = 72 / 25.4;
 const enc = s => [...String(s)].map(c => { const k = c.charCodeAt(0); return k === 8211 || k === 8212 ? '-' : k > 255 ? '?' : '()\\'.includes(c) ? '\\' + c : k > 126 ? '\\' + k.toString(8) : c; }).join(''), tw = (s, z) => [...s].reduce((a, c) => a + (/[ilj.,;:|!' ]/.test(c) ? .27 : /[mwMW]/.test(c) ? .85 : /[A-Z×]/.test(c) ? .66 : .556), 0) * z;
 export function paginas(doc, ids) {
+  const imgs = [], ord = {}, im = i => { if (ord[i] === undefined) { const q = bin(doc, i); ord[i] = q ? imgs.push(q) - 1 : -1; } return ord[i]; };
   const P = conf(doc), [pw, ph] = PAPEL[P.papel] || PAPEL.A3, W = pw * PT, H = ph * PT, out = [], K = '#17191c'; const T = (x, y, s, z, b, col = K, al = 'l', ang = 0) => { const w = al === 'c' ? tw(s, z) / 2 : al === 'r' ? tw(s, z) : 0, r = ang * Math.PI / 180, c = Math.cos(r), q = Math.sin(r); return `BT ${c1(col)} rg /F${b ? 2 : 1} ${n2(z)} Tf ${c.toFixed(5)} ${q.toFixed(5)} ${(-q).toFixed(5)} ${c.toFixed(5)} ${n2(x - w * c)} ${n2(y - w * q)} Tm (${enc(s)}) Tj ET\n`; };
   ids.forEach((id, ix) => {
-    const D = desenho(doc, id); if (!D) return; const k = 1000 / D.den * PT, aw = (pw - 24) * PT, ah = (ph - 42) * PT, ox = 12 * PT + aw / 2 - (D.box[0] + D.box[2]) / 2 * k, oy = 30 * PT + ah / 2 - (D.box[1] + D.box[3]) / 2 * k, X = p => n2(ox + p[0] * k) + ' ' + n2(oy + p[1] * k); let s = '1 J 1 j\n';
+    const D = desenho(doc, id); if (!D) return; const k = 1000 / D.den * PT, ar = area(P, pw, ph), cb = desenha(doc, P, D, ix, ids.length, pw, ph), ox = (ar.l + ar.w / 2) * PT - (D.box[0] + D.box[2]) / 2 * k, oy = (ar.b + ar.h / 2) * PT - (D.box[1] + D.box[3]) / 2 * k, X = p => n2(ox + p[0] * k) + ' ' + n2(oy + p[1] * k); let s = '1 J 1 j\n' + paraPdf(cb.f, doc, T, PT, im);
     for (const q of D.L) {
       if (q.t === 'l') s += `${c1(q.col || K)} RG ${n2(q.mm * PT)} w ${q.dash ? `[${q.dash.map(x => n2(x * PT)).join(' ')}] 0 d` : ''} ${X(q.a)} m ${X(q.b)} l S ${q.dash ? '[] 0 d' : ''}\n`; if (q.t === 'g') { const pt = q.loops.map(l => l.map((p, i) => X(p) + (i ? ' l' : ' m')).join(' ') + ' h').join(' '), seam = !q.mm && q.fill !== '#ffffff'; s += `${q.fill ? c1(q.fill) + ' rg ' : ''}${q.mm || seam ? c1(q.mm ? q.col || K : q.fill) + ' RG ' + n2((q.mm || .05) * PT) + ' w ' : ''}${pt} ${q.fill ? q.mm || seam ? 'B*' : 'f*' : 'S'}\n`; }
       if (q.t === 'c') { const r = q.r * k, x = ox + q.p[0] * k, y = oy + q.p[1] * k, c = r * .5523, a = [[x + r, y], [x + r, y + c, x + c, y + r, x, y + r], [x - c, y + r, x - r, y + c, x - r, y], [x - r, y - c, x - c, y - r, x, y - r], [x + c, y - r, x + r, y - c, x + r, y]].map(v => v.map(n2).join(' ')); s += `${c1(q.fill)} rg ${q.mm ? c1(q.col) + ' RG ' + n2(q.mm * PT) + ' w' : ''} ${a[0]} m ${a.slice(1).map(v => v + ' c').join(' ')} ${q.mm ? 'B' : 'f'}\n`; } if (q.t === 't') { const z = q.mm * PT * 1.32, r = (q.ang || 0) * Math.PI / 180, dy = q.m ? -z * .35 : 0; s += T(ox + q.p[0] * k - Math.sin(r) * dy, oy + q.p[1] * k + Math.cos(r) * dy, q.s, z, q.b, q.col || K, q.al === 'l' ? 'l' : 'c', q.ang || 0); }
     }
-    const m = PT, y1 = 26 * m; s += `${c1(K)} RG ${n2(.5 * m)} w ${n2(8 * m)} ${n2(8 * m)} ${n2(W - 16 * m)} ${n2(H - 16 * m)} re S ${n2(.25 * m)} w ${n2(8 * m)} ${n2(y1)} m ${n2(W - 8 * m)} ${n2(y1)} l S\n`; s += T(13 * m, 18.5 * m, D.title, 5.2 * m, 1) + T(13 * m, 12 * m, `${D.sub || ''}   |   escala 1:${D.den}   |   medidas em ${doc.unit}`, 3 * m) + T(W * .56, 19 * m, doc.name, 4 * m, 1) + T(W * .56, 12 * m, [P.cliente && 'Cliente: ' + P.cliente, P.autor && 'Responsável: ' + P.autor].filter(Boolean).join('   |   '), 3 * m) + T(W - 13 * m, 18.5 * m, 'Folha ' + String(ix + 1).padStart(2, '0') + ' / ' + String(ids.length).padStart(2, '0'), 4 * m, 1, K, 'r') + T(W - 13 * m, 12 * m, new Date().toLocaleDateString('pt-BR'), 3 * m, 0, K, 'r'); out.push({ s, im: [] });
-  }); return { pages: out, W, H };
+    s += paraPdf(cb.L, doc, T, PT, im); out.push({ s, im: imgs.map((_, q) => q) });
+  }); return { pages: out, W, H, imgs };
 }
 // ---- DXF (AutoCAD R12, milímetros, uma camada por espessura) ------------------------------------------
 export function dxf(doc, ids) {

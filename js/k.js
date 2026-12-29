@@ -293,11 +293,11 @@ export class Mesh {
     return out;
   }
   bbox() { const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (const p of this.verts.values()) for (let i = 0; i < 3; i++) { if (p[i] < lo[i]) lo[i] = p[i]; if (p[i] > hi[i]) hi[i] = p[i]; } return [lo, hi]; }
-  toJSON() { return { n: this.nid, v: [...this.verts].map(([i, p]) => [i, ...p.map(x => +x.toFixed(7))]), e: [...this.edges.values()].map(e => [e.id, e.a, e.b, (e.soft ? 1 : 0) | (e.hidden ? 2 : 0) | (e.fina ? 4 : 0) | (e.oc ? 8 : 0), e.curve || 0]), f: [...this.faces.values()].map(f => [f.id, f.loop, f.holes, f.mat, f.back, f.hidden ? 1 : 0]) }; }
+  toJSON() { return { n: this.nid, v: [...this.verts].map(([i, p]) => [i, ...p.map(x => +x.toFixed(7))]), e: [...this.edges.values()].map(e => [e.id, e.a, e.b, (e.soft ? 1 : 0) | (e.hidden ? 2 : 0) | (e.fina ? 4 : 0) | (e.oc ? 8 : 0), e.curve || 0]), f: [...this.faces.values()].map(f => [f.id, f.loop, f.holes, f.mat, f.back, f.hidden ? 1 : 0, ...(f.uv ? [f.uv] : [])]) }; }
   static from(j) {
     const m = new Mesh(); m.nid = j.n; for (const [i, x, y, z] of j.v) { m.verts.set(i, [x, y, z]); m.ve.set(i, new Set()); m._reg(i); }
     for (const [id, a, b, s, c] of j.e) { const e = { id, a, b }; if (s & 1) e.soft = 1; if (s & 2) e.hidden = 1; if (s & 4) e.fina = 1; if (s & 8) e.oc = 1; if (c) e.curve = c; m.edges.set(id, e); m.ve.get(a).add(id); m.ve.get(b).add(id); }
-    for (const [id, loop, holes, mat, back, h] of j.f) m.faces.set(id, { id, loop: [...loop], holes: holes.map(x => [...x]), mat, back, ...(h ? { hidden: 1 } : {}) }); return m;
+    for (const [id, loop, holes, mat, back, h, uv] of j.f) m.faces.set(id, { id, loop: [...loop], holes: holes.map(x => [...x]), mat, back, ...(h ? { hidden: 1 } : {}), ...(uv ? { uv } : {}) }); return m;
   }
 }
 // --- formas ----------------------------------------------------------------------
