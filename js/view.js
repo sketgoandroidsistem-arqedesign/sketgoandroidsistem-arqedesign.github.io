@@ -66,7 +66,7 @@ export class View {
   // --- texturas procedurais ---
   texture(m) {
     const k = m.tx + m.color + (m.img || '').length + (m.img || '').slice(-40) + (m.s || '') + (m.rot || 0); if (this.tex.has(k)) return this.tex.get(k); let t;
-    if (/^led/.test(m.tx)) t = new T.CanvasTexture(LZ.gradiente(m.tx)); else if (m.img) { t = new T.TextureLoader().load(m.img, () => this.need()); } else {
+    if (/^led/.test(m.tx)) t = new T.CanvasTexture(LZ.gradiente(m.tx)); else if (m.img) { const c = document.createElement('canvas'), im = new Image(); c.width = c.height = 1; const g = c.getContext('2d'); g.fillStyle = m.color || '#ccc'; g.fillRect(0, 0, 1, 1); t = new T.CanvasTexture(c); im.onload = () => { t.dispose(); t.image = im; t.needsUpdate = true; this.need(); }; im.src = m.img; } else {
       const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), col = new T.Color(m.color), hsl = {}; col.getHSL(hsl, T.SRGBColorSpace); const sh = (d, a = 1) => `hsla(${hsl.h * 360},${hsl.s * 100}%,${Math.max(0, Math.min(1, hsl.l + d)) * 100}%,${a})`; let s = 7; const R = () => (s = s * 16807 % 2147483647) / 2147483647;
       g.fillStyle = sh(0); g.fillRect(0, 0, N, N);
       const grain = (x0, w, n) => { for (let i = 0; i < n; i++) { const x = x0 + R() * w, a = 1 + R() * 5; g.strokeStyle = sh((R() - .55) * .14, .35); g.lineWidth = .6 + R() * 2; g.beginPath(); for (let y = 0; y <= N; y += 32) g.lineTo(Math.max(x0, Math.min(x0 + w, x + Math.sin(y / N * 2 * Math.PI * (1 + (i % 2)) + i) * a)), y); g.stroke(); } };

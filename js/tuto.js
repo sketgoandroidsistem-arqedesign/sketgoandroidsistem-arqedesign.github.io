@@ -1,6 +1,6 @@
 // Tutorial animado: uma caneta desenhada na tela usa o próprio aplicativo, em um projeto de demonstração. O projeto aberto fica guardado e volta igual.
-import { ic } from './ic.js'; import { TOOLS } from './tools.js'; import { AULAS, GRUPOS, GUIA } from './aulas.js'; import { V } from './k.js';
-const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), SAI = Symbol('sai'), suave = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+import { ic } from './ic.js'; import { TOOLS } from './tools.js'; import { AULAS as A1, GRUPOS as G1, GUIA } from './aulas.js'; import { AULAS2, GRUPOS2 } from './aulas2.js'; import { V } from './k.js';
+const AULAS = [...A1, ...AULAS2], GRUPOS = [...G1, ...GRUPOS2], $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), SAI = Symbol('sai'), suave = k => k < .5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
 const CANETA = '<svg viewBox="0 0 90 90" width="90" height="90"><g transform="rotate(-38 4 4)"><path d="M4 4l5.500 15h-11z" fill="#3a3d42"/><path d="M-1.500 19h11v62a5.500 5.500 0 01-11 0z" fill="#fbfbfa" stroke="#26302f" stroke-width="1.400"/><rect x="1.500" y="30" width="5" height="15" rx="2.500" fill="#d9731a"/></g></svg>';
 export class Tuto {
   constructor(a) { this.a = a; this.on = false; this.erros = []; try { this.feitas = new Set(JSON.parse(localStorage.sgAulas || '[]')); } catch { this.feitas = new Set(); } this.voz = localStorage.sgVoz === '1'; this.vel = 1; }

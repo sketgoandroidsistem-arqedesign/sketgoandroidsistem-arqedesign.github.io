@@ -1,6 +1,6 @@
 // Fachos de luz, fita de LED e reflexo de espelho.
 import * as T from '../v/three.js'; import { V, Mesh } from './k.js'; import { face } from './geo.js'; import { apM, invM, mulM, trM, M4 } from './model.js';
-export const COR = { Marfim: '#E5DDC3', Suave: '#FFDE59', Âmbar: '#F7B800', Laranja: '#FF751F', Vermelho: '#FF3131', Verde: '#7ED957', Azul: '#0096ED' }, DIR = { baixo: 'Para baixo', cima: 'Para cima', esq: 'Para a esquerda', dir: 'Para a direita' };
+export const COR = { Quente: '#FFD9A0', Marfim: '#E5DDC3', Suave: '#FFDE59', Âmbar: '#F7B800', Laranja: '#FF751F', Vermelho: '#FF3131', Verde: '#7ED957', Azul: '#0096ED' }, DIR = { baixo: 'Para baixo', cima: 'Para cima', esq: 'Para a esquerda', dir: 'Para a direita' };
 export const FACHOS = [[60, 60], [60, 59], [90, 90], [79, 90], [70, 53], [60, 52], [60, 90], [64, 74], [50, 150], [60, 72], [67, 72], [70, 20], [60, 23], [60, 72], [79, 72], [60, 72], [60, 72], [60, 54], [60, 47], [60, 57]].map(([h, w], i) => ({ n: i + 1, h: h / 100, w: w / 100, img: `fachos/${String(i + 1).padStart(2, '0')}.webp` }));
 export const alfa = k => Math.max(.2, Math.min(.98, .18 + k / 125)), eLuz = n => /^(Facho|LED) /.test(n || '');
 const material = (doc, n, o) => { if (!doc.mats.some(m => m.name === n)) doc.mats.push({ name: n, ...o, luz: 1 }); return n; };

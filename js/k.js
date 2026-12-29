@@ -270,7 +270,7 @@ export class Mesh {
   closed() { if (!this.faces.size) return false; const ef = this.edgeFaces(); for (const e of this.edges.values()) if ((ef.get(e.id) || []).length !== 2) return false; return true; }
   volume() { let s = 0; for (const f of this.faces.values()) for (const [a, b, c] of this.tris(f)) s += V.dot(this.P(a), V.cross(this.P(b), this.P(c))); return s / 6; }
   orient() { // normais coerentes e para fora
-    const ef = this.edgeFaces(), done = new Set(), dir = (f, a, b) => { for (const l of [f.loop, ...f.holes]) for (let i = 0; i < l.length; i++) if (l[i] === a && l[(i + 1) % l.length] === b) return 1; return -1; };
+    /* furo sempre no sentido contrário do contorno, senão as faces de dentro dele saem viradas */ for (const f of this.faces.values()) if (f.holes.length) { const n = newell(this.pts(f.loop)); for (const h of f.holes) if (V.dot(n, newell(this.pts(h))) > 0) h.reverse(); } const ef = this.edgeFaces(), done = new Set(), dir = (f, a, b) => { for (const l of [f.loop, ...f.holes]) for (let i = 0; i < l.length; i++) if (l[i] === a && l[(i + 1) % l.length] === b) return 1; return -1; };
     for (const s of this.faces.values()) { if (done.has(s.id)) continue; const q = [s], g = [s]; done.add(s.id); while (q.length) { const f = q.pop(); for (const l of [f.loop, ...f.holes]) for (let i = 0; i < l.length; i++) { const a = l[i], b = l[(i + 1) % l.length], e = this.edgeOf(a, b), fs = e ? ef.get(e.id) || [] : []; if (fs.length !== 2) continue; for (const h of fs) if (!done.has(h.id)) { if (dir(h, a, b) === 1) { h.loop.reverse(); h.holes.forEach(x => x.reverse()); } done.add(h.id); q.push(h); g.push(h); } } }
       let v = 0; for (const f of g) for (const [a, b, c] of this.tris(f)) v += V.dot(this.P(a), V.cross(this.P(b), this.P(c))); if (v < 0) for (const f of g) { f.loop.reverse(); f.holes.forEach(x => x.reverse()); } } this.touch();
   }
@@ -293,10 +293,10 @@ export class Mesh {
     return out;
   }
   bbox() { const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity]; for (const p of this.verts.values()) for (let i = 0; i < 3; i++) { if (p[i] < lo[i]) lo[i] = p[i]; if (p[i] > hi[i]) hi[i] = p[i]; } return [lo, hi]; }
-  toJSON() { return { n: this.nid, v: [...this.verts].map(([i, p]) => [i, ...p.map(x => +x.toFixed(7))]), e: [...this.edges.values()].map(e => [e.id, e.a, e.b, (e.soft ? 1 : 0) | (e.hidden ? 2 : 0) | (e.fina ? 4 : 0), e.curve || 0]), f: [...this.faces.values()].map(f => [f.id, f.loop, f.holes, f.mat, f.back, f.hidden ? 1 : 0]) }; }
+  toJSON() { return { n: this.nid, v: [...this.verts].map(([i, p]) => [i, ...p.map(x => +x.toFixed(7))]), e: [...this.edges.values()].map(e => [e.id, e.a, e.b, (e.soft ? 1 : 0) | (e.hidden ? 2 : 0) | (e.fina ? 4 : 0) | (e.oc ? 8 : 0), e.curve || 0]), f: [...this.faces.values()].map(f => [f.id, f.loop, f.holes, f.mat, f.back, f.hidden ? 1 : 0]) }; }
   static from(j) {
     const m = new Mesh(); m.nid = j.n; for (const [i, x, y, z] of j.v) { m.verts.set(i, [x, y, z]); m.ve.set(i, new Set()); m._reg(i); }
-    for (const [id, a, b, s, c] of j.e) { const e = { id, a, b }; if (s & 1) e.soft = 1; if (s & 2) e.hidden = 1; if (s & 4) e.fina = 1; if (c) e.curve = c; m.edges.set(id, e); m.ve.get(a).add(id); m.ve.get(b).add(id); }
+    for (const [id, a, b, s, c] of j.e) { const e = { id, a, b }; if (s & 1) e.soft = 1; if (s & 2) e.hidden = 1; if (s & 4) e.fina = 1; if (s & 8) e.oc = 1; if (c) e.curve = c; m.edges.set(id, e); m.ve.get(a).add(id); m.ve.get(b).add(id); }
     for (const [id, loop, holes, mat, back, h] of j.f) m.faces.set(id, { id, loop: [...loop], holes: holes.map(x => [...x]), mat, back, ...(h ? { hidden: 1 } : {}) }); return m;
   }
 }
