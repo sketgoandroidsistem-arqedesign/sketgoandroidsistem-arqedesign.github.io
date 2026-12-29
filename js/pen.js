@@ -21,8 +21,8 @@ export class Pen {
     this.p = { id: e.pointerId, type: e.pointerType, x0: x, y0: y, x, y, lx: x, ly: y, nav, side, t0: performance.now(), moved: false, shift: e.shiftKey }; if (!side && !mid) this.p.ab = this.ajuste(x, y, e.pointerType === 'touch'); if (nav || side) this.p.at = a.view.cast(x, y)?.p; if (this.p.ab) { this.arm(); return; } if (!nav && !side && e.pointerType !== 'touch') this.press(); if (!side && !mid) this.arm();
   }
   ajuste(x, y, dedo) { // porta, janela ou ponto escolhido: pegar e arrastar direto
-    const a = this.app, k = a.toolId; if (!['selecionar', 'escala', 'mover', 'pontos'].includes(k) || this.busy() || !a.abt) return null; const R = dedo ? 28 : 18, corpo = !dedo || this.fingerDraws;
-    if (a.pts.agarra(x, y, R + 4)) return a.pts; if (a.abt.agarra(x, y, R, corpo && k !== 'pontos')) { a.pts.fecha(); return a.abt; }
+    const a = this.app, k = a.toolId; if (!['selecionar', 'escala', 'mover', 'girar', 'pontos'].includes(k) || this.busy() || !a.abt) return null; const R = dedo ? 28 : 18, corpo = !dedo || this.fingerDraws;
+    if (a.setas.agarra(x, y, R + 4)) return a.setas; if (a.pts.agarra(x, y, R + 4)) return a.pts; if (a.abt.agarra(x, y, R, corpo && k !== 'pontos')) { a.pts.fecha(); return a.abt; }
     if ((k === 'escala' || k === 'mover') && corpo && (!a.doc.sel.size || a.abt.cur) && a.abt.toque(this.snap(x, y), false)) { a.selChanged(); a.view.need(); return a.abt.agarra(x, y, R, k === 'mover') ? a.abt : { leva() { }, solta() { }, larga() { } }; } return null;
   }
   arm() { const p = this.p; clearTimeout(p.lp); p.lp = setTimeout(() => { if (this.p !== p) return; const a = this.app, t = a.tool; if (p.act && t.from && t.s) { const s = t.s; if (a.snap.lock) { a.snap.lock = null; } else if (s.dir) a.snap.lock = { d: s.dir, c: s.c, t: s.label }; else return; navigator.vibrate?.(18); a.ui.locks(); a.view.need(); } else if (!p.moved && !p.act && (a.toolId === 'selecionar' || p.nav)) { p.used = true; navigator.vibrate?.(18); a.context(p.x, p.y); } }, 620); }
