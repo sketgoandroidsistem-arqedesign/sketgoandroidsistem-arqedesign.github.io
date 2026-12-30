@@ -1,4 +1,4 @@
-// Ícones próprios do SketGo, grade 24x24, traço fino e cantos suaves.
+// Ícones próprios do Arq'IA, grade 24x24, traço fino e cantos suaves.
 // Cada ícone: 'traço | destaque | preenchimento claro'. O destaque usa a cor do tema.
 const P = {
   salvar: 'M5 3.500h11L20.500 8v11a1.500 1.500 0 01-1.500 1.500H5A1.500 1.500 0 013.500 19V5A1.500 1.500 0 015 3.500zM7.500 3.500V8h7V3.500|M7 20.500v-7h10v7|M7 13.500h10v7H7z',

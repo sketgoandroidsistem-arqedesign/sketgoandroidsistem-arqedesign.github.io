@@ -1,4 +1,4 @@
-// Painéis de tubulação, revestimento e luz. Completam a tela do SketGo com o mesmo desenho dos outros.
+// Painéis de tubulação, revestimento e luz. Completam a tela do Arq'IA com o mesmo desenho dos outros.
 import { ic } from './ic.js'; import { V } from './k.js'; import { apM, invM, trM, fmt, parseLen, EXTRA } from './model.js'; import * as RV from './revest.js'; import * as LZ from './luz.js'; import * as B from './bib.js'; import * as T from './tubos.js'; import { minis } from './mini.js';
 export { se, nu, ck };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), se = (id, l, v, o) => `<div class="row"><label for="${id}">${l}</label><select id="${id}">${Object.entries(o).map(([k, t]) => `<option value="${esc(k)}" ${String(v) === k ? 'selected' : ''}>${t}</option>`).join('')}</select></div>`, nu = (id, l, v, u = '') => `<div class="row"><label for="${id}">${l}${u ? ` (${u})` : ''}</label><input id="${id}" inputmode="decimal" value="${esc(v)}"></div>`, ck = (id, l, on) => `<div class="row"><label for="${id}">${l}</label><input type="checkbox" id="${id}" ${on ? 'checked' : ''}></div>`;

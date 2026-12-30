@@ -2,7 +2,7 @@
 import { roda, info, listar } from './api.js'; import * as F from './folha.js'; import * as IO from './io.js'; import { PRES } from './view.js';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export class Ext {
-  constructor(a) { this.a = a; this.cmds = []; try { this.lista = JSON.parse(localStorage.prumoExt || '[]'); } catch { this.lista = []; } this.exemplo = `// Extensão de exemplo do SketGo: cria um conjunto de prateleiras.
+  constructor(a) { this.a = a; this.cmds = []; try { this.lista = JSON.parse(localStorage.prumoExt || '[]'); } catch { this.lista = []; } this.exemplo = `// Extensão de exemplo do Arq\'IA: cria um conjunto de prateleiras.
 prumo.comando('Prateleiras', async () => {
   const r = await prumo.pergunta('Prateleiras', { Quantidade: 4, 'Largura (cm)': 90, 'Profundidade (cm)': 25, 'Distância (cm)': 32 });
   if (!r) return;

@@ -1,4 +1,4 @@
-// Abertura do SketGo: croqui, cotas, vergalhão, instalações, raio X em giro no papel, logo, nome escrito à mão e passagem para a tela inicial.
+// Abertura do Arq'IA: croqui, cotas, vergalhão, instalações, raio X em giro no papel, logo, nome escrito à mão e passagem para a tela inicial.
 import { armacao, sistemas, material } from './instala.js';
 // Uso: const a = new Abertura(T, { alvo: imgDoCabecalho, aoRevelar, aoFim }); a.toca();
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), seg = (t, a, b) => clamp((t - a) / (b - a)), mix = (a, b, k) => a + (b - a) * k;
@@ -15,7 +15,8 @@ const L = {
   G: [62, 'M57 -58C52 -68 44 -73 34 -73C16 -73 4 -58 4 -36C4 -14 16 1 34 1C50 1 60 -9 60 -30L60 -33L37 -33'], o: [50, 'M25 -50C12 -50 4 -40 4 -24.5C4 -9 12 1 25 1C38 1 46 -9 46 -24.5C46 -40 38 -50 25 -50'],
   A: [56, 'M3 0L28 -73L53 0', 'M12 -24L44 -24'], n: [44, 'M5 -49L5 0', 'M5 -28C5 -42 13 -50 23 -50C34 -50 39 -43 39 -31L39 0'], d: [46, 'M42 -25C42 -41 34 -50 23 -50C11 -50 4 -40 4 -24.5C4 -9 11 1 23 1C34 1 42 -8 42 -25', 'M42 -76L42 0'],
   r: [27, 'M5 -49L5 0', 'M5 -28C5 -42 12 -50 26 -49'], i: [10, 'M5 -49L5 0', 'M5 -68L5 -67'], s: [37, 'M33 -41C30 -47 25 -50 19 -50C10 -50 5 -45 5 -37C5 -29 11 -27 19 -25C28 -23 34 -20 34 -12C34 -4 28 1 19 1C10 1 5 -3 3 -9'],
-  m: [68, 'M5 -49L5 0', 'M5 -28C5 -42 12 -50 20 -50C30 -50 34 -43 34 -31L34 0', 'M34 -28C34 -42 41 -50 50 -50C60 -50 64 -43 64 -31L64 0'], ' ': [24]
+  m: [68, 'M5 -49L5 0', 'M5 -28C5 -42 12 -50 20 -50C30 -50 34 -43 34 -31L34 0', 'M34 -28C34 -42 41 -50 50 -50C60 -50 64 -43 64 -31L64 0'], q: [46, 'M42 -25C42 -41 34 -50 23 -50C11 -50 4 -40 4 -24.5C4 -9 11 1 23 1C34 1 42 -8 42 -25', 'M42 -49L42 20'], "'": [13, 'M8 -76L5 -57'], I: [14, 'M7 -73L7 0'],
+  ' ': [24]
 };
 function palavra(txt, vao) { // pontos de cada traço, com o comprimento acumulado para escrever em ordem
   const S = [], p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); let x = 0, tot = 0; [...txt].forEach((c, i) => { const [w, ...ds] = L[c]; for (const d of ds) { p.setAttribute('d', d); const l = p.getTotalLength(), n = Math.max(2, Math.ceil(l / 2.6)), P = []; for (let j = 0; j <= n; j++) { const q = p.getPointAtLength(l * j / n); P.push([q.x, q.y]); } S.push({ i, x, P, a: tot, l: Math.max(l, 6) }); tot += Math.max(l, 6) + 14; } x += w + vao; }); return { S, w: x - vao, tot, n: txt.length };
@@ -23,10 +24,10 @@ function palavra(txt, vao) { // pontos de cada traço, com o comprimento acumula
 
 export class Abertura {
   constructor(T, o = {}) {
-    this.T = T; this.o = o; this.t = 0; const e = this.el = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;z-index:99;overflow:hidden;touch-action:none;user-select:none'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', 'Abertura do SketGo');
+    this.T = T; this.o = o; this.t = 0; const e = this.el = document.createElement('div'); e.style.cssText = 'position:fixed;inset:0;z-index:99;overflow:hidden;touch-action:none;user-select:none'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', 'Abertura do Arq\'IA');
     const c = () => { const x = document.createElement('canvas'); x.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; return x; }; this.cf = c(); this.cr = c(); this.f = this.cf.getContext('2d'); this.g = this.cr.getContext('2d');
     this.r = new T.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }); this.r.setClearColor(0, 0); this.r.autoClear = false; this.r.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; e.append(this.cf, this.r.domElement, this.cr); (o.dentro || document.body).append(e);
-    this.nome = palavra('SketGo', 13); this.sub = palavra('Android Sistem', 15); this.monta(); this.tabela(); this.mede(); this._rs = () => { this.mede(); this.quadro(this.t); }; addEventListener('resize', this._rs); this.quadro(0);
+    this.nome = palavra('Arq\'IA', 13); this.sub = palavra('Android Sistem', 15); this.monta(); this.tabela(); this.mede(); this._rs = () => { this.mede(); this.quadro(this.t); }; addEventListener('resize', this._rs); this.quadro(0);
   }
   tabela() { const N = 400, v = u => io(clamp(u / .22)) * (1 - io(clamp((u - .62) / .38))); this.gt = [0]; let s = 0; for (let i = 1; i <= N; i++) { s += v((i - .5) / N); this.gt.push(s); } this.gt = this.gt.map(x => x / s); }
   giro(u) { const x = clamp(u) * 400, i = Math.min(399, Math.floor(x)); return mix(this.gt[i], this.gt[i + 1], x - i); }
@@ -114,7 +115,7 @@ export class Abertura {
   }
   escreve(t, P) {
     if (t < TM.nome[0]) return; const g = this.g, ps = P.ps, al = 1 - io(seg(ps, 0, .4)); if (al <= 0) return; const { w, h } = this, [a, b] = TM.nome, tl = Math.min(w * .46, h * .37), k = Math.min(w * .5, tl * 1.32) / this.nome.w, y = h * .40 + tl / 2 + 104 * k + tl * .075, k2 = this.nome.w * k * .86 / this.sub.w; g.save(); g.translate(0, -26 * io(ps) * this.u); g.globalAlpha = al;
-    this.linhaDe(this.nome, w / 2 - this.nome.w * k / 2, y, k, seg(t, a, a + (b - a) * .6), t, i => i > 3 ? LAR : PLACA, 13.5, 5.2, 0); this.linhaDe(this.sub, w / 2 - this.sub.w * k2 / 2, y + 100 * k2 + 14 * k, k2, seg(t, a + (b - a) * .56, b), t, () => '#5f656b', 7.5, 5.4, .12); g.restore();
+    this.linhaDe(this.nome, w / 2 - this.nome.w * k / 2, y, k, seg(t, a, a + (b - a) * .6), t, i => i > 3 ? LAR : PLACA, 13.5, 5.2, 0); this.linhaDe(this.sub, w / 2 - this.sub.w * k2 / 2, y + 100 * k2 + 31 * k, k2, seg(t, a + (b - a) * .56, b), t, () => '#5f656b', 7.5, 5.4, .12); g.restore();
   }
   linhaDe(W, x0, y0, k, pr, t, cor, w1, w0, at) {
     const g = this.g, m = pr * W.tot; let ult = null; for (const s of W.S) { const q = clamp((m - s.a) / s.l); if (q <= 0) continue; const f = back(seg(t, TM.forma[0] + at + s.i / W.n * .32, TM.forma[0] + at + s.i / W.n * .32 + .42)), e = 1 - f, n = s.P.length - 1, z = q * n, big = 1 + (rnd(s.i * 3.3) - .5) * .14 * e, dy = (rnd(s.i * 9.1) - .5) * 9 * e, pt = i => { const [x, y] = s.P[i], X = x + Math.sin((x + y) / 21 + s.i * 2.3 + s.a) * 2.2 * e, Y = (y + Math.sin((x - y) / 19 + s.i * 1.7) * 2 * e) * big; return [x0 + (s.x + X - Y * .3 * e) * k, y0 + (Y + dy) * k]; }; g.strokeStyle = cor(s.i);

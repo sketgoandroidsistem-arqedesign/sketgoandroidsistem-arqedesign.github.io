@@ -52,7 +52,7 @@ const ARMARIO = [
 const PRANCHAS = [
   ['Abra Pranchas, na barra da direita, e toque em Levantamento automático.', async T => { await T.painel('folhas'); await T.ui('#panel #fau'); await T.w(900); }],
   ['Escolha o que vai sair e toque em Gerar pranchas.', async T => { await T.ui('#sheet #ag'); await T.w(900); T.ok(!document.querySelector('#folha').hidden, 'gerar pranchas'); }],
-  ['O SketGo monta a planta e a vista de cada parede, já cotadas. Esta é a planta baixa.', async T => { await T.w(1300); T.ok(!document.querySelector('#folha').hidden && T.a.ui.fD.dims.length > 3, 'planta com cotas'); }],
+  ['O Arq\'IA monta a planta e a vista de cada parede, já cotadas. Esta é a planta baixa.', async T => { await T.w(1300); T.ok(!document.querySelector('#folha').hidden && T.a.ui.fD.dims.length > 3, 'planta com cotas'); }],
   ['Use as setas para passar as folhas. Esta mostra os pontos de elétrica e hidráulica.', async T => { await T.ui('#folha #fn'); await T.w(1500); }],
   ['E esta é a vista da parede, com janela, bancada e armários.', async T => { await T.ui('#folha #fn'); await T.w(1900); T.ok(/^v:/.test(T.a.ui.fid), 'vista'); }],
   ['Falta uma cota? Toque em Cotar e marque dois pontos e o lugar da linha.', async T => { await T.mostra('#folha #fk', 'Cotar'); }],
@@ -75,7 +75,7 @@ export const AULAS = [
     ['Perdeu o desenho de vista? Toque em Enquadrar e ele volta para o centro.', async T => { await T.cam([4, 3, 2], -2.1, .5, 7, 700); await T.ui('#side [data-a="enq"]'); await T.w(700); T.ok(!T.a.view.fora(), 'enquadrar'); }],
     ['As setas de cima voltam para a vista anterior ou para a próxima.', T => T.mostra('#bvant', 'Vista anterior')]] },
   { id: 'novo', g: 'Primeiros passos', n: 'Começar um projeto', ic: 'salvar', d: 'Escolher a unidade, salvar e abrir de novo.', p: [
-    ['Ao abrir o SketGo aparece esta tela. Escolha a medida: milímetros, centímetros ou metros.', async T => { const E = document.querySelector('#ini'); await T.a.ini.abre(); T.a.tuto = T; E.style.zIndex = 18; await T.w(700); await T.ui('#ini [data-u="mm"]', true); await T.w(900); }],
+    ['Ao abrir o Arq\'IA aparece esta tela. Escolha a medida: milímetros, centímetros ou metros.', async T => { const E = document.querySelector('#ini'); await T.a.ini.abre(); T.a.tuto = T; E.style.zIndex = 18; await T.w(700); await T.ui('#ini [data-u="mm"]', true); await T.w(900); }],
     ['Todas as medidas, cotas e campos passam a usar essa unidade.', async T => { document.querySelector('#ini').hidden = true; T.limpo('mm'); await T.mesa(500); await T.tool('ret'); await T.arr(zero, [1, .7, 0]); T.ok(T.N.f === 1, 'retângulo'); }],
     ['O projeto é salvo sozinho no tablet. Em Tela inicial você acha todos eles de novo.', async T => { await T.ui('#bmenu'); await T.w(500); await T.mostra('#sheet [data-a="inicio"]', 'Volta para a tela inicial'); T.a.ui.close(); }],
     ['Toque no nome para renomear o projeto.', T => T.mostra('#pname', 'Nome do projeto')],

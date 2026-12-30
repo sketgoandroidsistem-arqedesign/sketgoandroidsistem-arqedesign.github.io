@@ -1,4 +1,4 @@
-// SketGo - motor de geometria: vértices, arestas e faces que se colam, dividem e extrudam.
+// Arq'IA - motor de geometria: vértices, arestas e faces que se colam, dividem e extrudam.
 // Unidade interna: metro. Z para cima.
 import { ShapeUtils, Vector2 } from '../v/three.js';
 export const TOL = 2e-5, PTOL = 1e-4, CELL = 1e-3;

@@ -1,10 +1,10 @@
-// Botão Instalar: aparece só enquanto o SketGo está aberto no navegador. Depois de instalado, some.
+// Botão Instalar: aparece só enquanto o Arq'IA está aberto no navegador. Depois de instalado, some.
 import { ic } from './ic.js';
 const nav = typeof matchMedia === 'function'; // fora do navegador (testes) não faz nada
 export const noApp = () => nav && (['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia(`(display-mode: ${m})`).matches) && !document.fullscreenElement || navigator.standalone === true);
 const pode = () => !noApp() && (!!window.sgInst || /Android/i.test(navigator.userAgent) && !localStorage.sgInstalado);
 if (noApp()) localStorage.sgInstalado = 1;
-const html = () => window.sgOk ? `<b>SketGo instalado</b><span>Feche esta aba do Chrome e abra pelo ícone do SketGo na tela do aparelho.</span>` : `<span class="ii">${ic('importar')}</span><span><b>Instale o SketGo neste aparelho</b><small>Abre em tela cheia, com ícone próprio, e funciona sem internet.</small></span><button class="btn pri">Instalar</button>`;
+const html = () => window.sgOk ? `<b>Arq\'IA instalado</b><span>Feche esta aba do Chrome e abra pelo ícone do Arq\'IA na tela do aparelho.</span>` : `<span class="ii">${ic('importar')}</span><span><b>Instale o Arq\'IA neste aparelho</b><small>Abre em tela cheia, com ícone próprio, e funciona sem internet.</small></span><button class="btn pri">Instalar</button>`;
 const manual = `<b>Falta um toque no Chrome</b><span>Toque nos três pontinhos do Chrome e depois em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.</span>`;
 export const arruma = () => document.querySelectorAll('.inst').forEach(e => {
   const v = window.sgOk || pode(); e.hidden = !v; if (!v) return; e.innerHTML = html(); const b = e.querySelector('button'); if (!b) return;
